@@ -1,0 +1,8 @@
+"""Append a new hash-chained audit entry: python log.py "text" """
+import sys, hashlib, datetime as dt, pathlib
+d = pathlib.Path(__file__).parent / "AUDIT_LOG"
+old = sorted(d.glob("*.md"))
+prev = hashlib.sha256(old[-1].read_bytes()).hexdigest() if old else "GENESIS"
+now = dt.datetime.now(dt.timezone(dt.timedelta(hours=1)))
+with open(d / f"{now:%Y%m%dT%H%M%S_%f}.md", "x") as f:
+    f.write(f"time: {now.isoformat()}\nprevious_sha256: {prev}\n\n{sys.argv[1]}\n")
